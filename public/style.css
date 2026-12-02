@@ -1,0 +1,213 @@
+* {
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background-color: #eef1f5;
+    margin: 0;
+    padding: 20px;
+    color: #111;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.top-bar h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.btn-pdf {
+    background: #1b5e9e;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-logout {
+    background: #c62828;
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.input-panel {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+
+.input-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.input-card input, .btn-add {
+    padding: 10px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.btn-add {
+    background: #1b5e9e;
+    color: #fff;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.compare-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed #ccc;
+    font-size: 13px;
+}
+
+.compare-card input {
+    padding: 6px 8px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    width: 130px;
+}
+
+/* Lembar Laporan PDF */
+.pdf-wrapper {
+    background: #fff;
+    padding: 25px 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.report-title {
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.report-title h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}
+
+.report-title .subtitle {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #333;
+}
+
+.section-banner {
+    background-color: #d9e2ec;
+    color: #102a43;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 10px;
+    border: 1px solid #829ab1;
+    margin-top: 18px;
+    margin-bottom: 10px;
+}
+
+.chart-desc {
+    font-size: 12px;
+    color: #444;
+    margin: 6px 0 10px;
+}
+
+/* Tabel Bergaris Rapih */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+}
+
+.data-table th, .data-table td {
+    border: 1px solid #9aa5b1;
+    padding: 6px 8px;
+    text-align: center;
+}
+
+.data-table thead th {
+    background-color: #f0f4f8;
+    font-weight: 700;
+    color: #102a43;
+}
+
+.data-table tr {
+    page-break-inside: avoid;
+}
+
+.summary-row td {
+    background-color: #e6ecf2;
+    font-size: 13px;
+}
+
+.text-right {
+    text-align: right !important;
+}
+
+.text-left {
+    text-align: left !important;
+}
+
+.bold {
+    font-weight: 700;
+}
+
+.btn-del {
+    background: #e53935;
+    color: #fff;
+    border: none;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* Area Grafik */
+.chart-box {
+    border: 1px solid #cbd2d9;
+    padding: 12px;
+    height: 250px;
+    margin-bottom: 14px;
+    page-break-inside: avoid;
+}
+
+/* Kotak Kesimpulan */
+.kesimpulan-box {
+    background-color: #f4f6f8;
+    border-left: 4px solid #1b5e9e;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    page-break-inside: avoid;
+}
+
+.page-break {
+    page-break-before: always;
+}
