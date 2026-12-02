@@ -1,125 +1,238 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Jumlah Pola</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Jumlah Pola Produksi | AMR ONE</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
-<body>
-    <div class="container">
-        <div class="top-bar no-print">
-            <h1>Rekap Data Jumlah Pola</h1>
-            <div class="actions">
-                <button onclick="downloadPDF()" class="btn-pdf">Download PDF</button>
-                <button onclick="logout()" class="btn-logout">Keluar</button>
-            </div>
-        </div>
-
-        <!-- Form Input Data Harian & Perbandingan Bulan Lalu -->
-        <div class="input-panel no-print">
-            <form id="dataForm" class="input-card">
-                <input type="date" id="tanggalFull" required>
-                <input type="number" id="jumlah" placeholder="Jumlah Pola" required min="1">
-                <input type="text" id="kode_barang" placeholder="Kode Barang (cth: LF, ANM)" required>
-                <button type="submit" class="btn-add">+ Tambah Data</button>
-            </form>
-
-            <div class="compare-card">
-                <label>Label Bulan Lalu:</label>
-                <input type="text" id="labelBulanLalu" value="Oktober 2026" onchange="updateComparison()">
-                <label>Total Bulan Lalu:</label>
-                <input type="number" id="totalBulanLalu" value="5505" onchange="updateComparison()">
-                <label>Judul Periode Ini:</label>
-                <input type="text" id="judulPeriode" value="NOVEMBER" onchange="updateLabels()">
-            </div>
-        </div>
-
-        <!-- HALAMAN / AREA YANG AKAN DI-EXPORT KE PDF -->
-        <div id="area-pdf" class="pdf-wrapper">
-            <!-- Halaman 1 & 2: Rincian Harian -->
-            <div class="pdf-page">
-                <div class="report-title">
-                    <h2 id="mainTitle">DATA JUMLAH POLA BULAN NOVEMBER</h2>
-                    <p class="subtitle">RINCIAN HARIAN JUMLAH POLA</p>
-                </div>
-
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 8%;">NO</th>
-                            <th style="width: 34%;">TANGGAL/BULAN / TAHUN</th>
-                            <th style="width: 24%;">JUMLAH POLA</th>
-                            <th style="width: 24%;">KODE BARANG</th>
-                            <th class="no-print" style="width: 10%;">AKSI</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelHarianBody"></tbody>
-                    <tfoot>
-                        <tr class="summary-row">
-                            <td colspan="2" class="text-right bold">JUMLAH KESELURUHAN</td>
-                            <td id="totalHarian" class="bold">0</td>
-                            <td class="bold">SEMUA KODE</td>
-                            <td class="no-print"></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-
-            <!-- Bagian Rekap per Kode Barang, Grafik & Kesimpulan -->
-            <div class="pdf-page page-break">
-                <div class="section-banner">REKAPITULASI JUMLAH PER KODE BARANG</div>
-
-                <table class="data-table kode-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 10%;">NO</th>
-                            <th style="width: 45%;">KODE BARANG</th>
-                            <th style="width: 45%;">TOTAL JUMLAH POLA</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelKodeBody"></tbody>
-                    <tfoot>
-                        <tr class="summary-row">
-                            <td colspan="2" class="text-right bold">TOTAL KESELURUHAN</td>
-                            <td id="totalKode" class="bold">0</td>
-                        </tr>
-                    </tfoot>
-                </table>
-
-                <div class="section-banner">GRAFIK PERBANDINGAN PRODUKSI POLA</div>
-                <p id="chartDesc" class="chart-desc">Perbandingan total pola bulan Oktober 2026 dan November 2026</p>
-
-                <div class="chart-box">
-                    <canvas id="perbandinganChart"></canvas>
-                </div>
-
-                <table class="data-table compare-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 28%;">KETERANGAN</th>
-                            <th id="thBulanLalu" style="width: 24%;">OKTOBER 2026</th>
-                            <th id="thBulanIni" style="width: 24%;">NOVEMBER 2026</th>
-                            <th style="width: 24%;">SELISIH / PERUBAHAN</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="text-left bold">Total Jumlah Pola</td>
-                            <td id="tdBulanLalu">5.505</td>
-                            <td id="tdBulanIni">0</td>
-                            <td id="tdSelisih" class="bold">-</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div id="kesimpulanBox" class="kesimpulan-box"></div>
-            </div>
-        </div>
+<body class="dash-body">
+  <header class="topbar no-print">
+    <div class="topbar-left">
+      <div class="app-icon">RP</div>
+      <div>
+        <h2 class="app-title">Rekap Jumlah Pola Produksi</h2>
+        <p class="app-sub">Tersimpan Otomatis &bull; User: <strong id="activeUserLabel">Andrymabrur</strong></p>
+      </div>
     </div>
+    <div class="topbar-right">
+      <button type="button" id="btnOpenAccount" class="btn-dark-outline">⚙ Akun & Sandi</button>
+      <button type="button" id="btnLogout" class="btn-danger-solid">↪ Kunci / Keluar</button>
+    </div>
+  </header>
 
-    <script src="script.js"></script>
+  <main class="container">
+    <!-- Bar Lembaran (Periode/Bulan/Tahun) -->
+    <section class="card sheet-bar no-print">
+      <div class="sheet-bar-left">
+        <label for="sheetSelector">LEMBARAN TERSIMPAN</label>
+        <select id="sheetSelector"></select>
+      </div>
+      <div class="sheet-bar-right">
+        <button type="button" id="btnNewSheet" class="btn-primary">+ Lembaran Baru</button>
+        <button type="button" id="btnDeleteSheet" class="btn-outline-danger">Hapus Lembaran</button>
+      </div>
+    </section>
+
+    <!-- Pengaturan Periode & Input Data -->
+    <section class="card input-card no-print">
+      <div class="grid-3">
+        <div class="form-group">
+          <label for="judulBulan">JUDUL BULAN LAPORAN</label>
+          <input type="text" id="judulBulan" placeholder="Contoh: NOVEMBER 2026" />
+        </div>
+        <div class="form-group">
+          <label for="periodeSebelumnya">PERIODE SEBELUMNYA (PEMBANDING)</label>
+          <input type="text" id="periodeSebelumnya" placeholder="Contoh: Oktober 2026" />
+        </div>
+        <div class="form-group">
+          <label for="totalSebelumnya">TOTAL POLA BULAN SEBELUMNYA</label>
+          <input type="number" id="totalSebelumnya" placeholder="0" min="0" />
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <form id="dataForm" class="input-row">
+        <div class="form-group">
+          <label for="tanggalInput">TANGGAL / BULAN / TAHUN</label>
+          <input type="date" id="tanggalInput" required />
+        </div>
+        <div class="form-group">
+          <label for="jumlahPola">JUMLAH POLA</label>
+          <input type="number" id="jumlahPola" placeholder="Contoh: 170" min="1" required />
+        </div>
+        <div class="form-group">
+          <label for="kodeBarang">KODE BARANG</label>
+          <input type="text" id="kodeBarang" list="kodeList" placeholder="Contoh: ANM / LF / AEROX" required />
+          <datalist id="kodeList">
+            <option value="LF"></option>
+            <option value="ANM"></option>
+            <option value="HG"></option>
+            <option value="LOD"></option>
+            <option value="KZR"></option>
+            <option value="BN"></option>
+            <option value="AEROX"></option>
+            <option value="MX"></option>
+            <option value="BK"></option>
+            <option value="L"></option>
+            <option value="V160"></option>
+            <option value="VARIO"></option>
+            <option value="SONIC"></option>
+            <option value="VN"></option>
+          </datalist>
+        </div>
+        <div class="form-group btn-align">
+          <button type="submit" class="btn-primary btn-block-mobile">+ Tambah</button>
+        </div>
+      </form>
+
+      <div class="action-bar">
+        <div class="action-left">
+          <button type="button" id="btnDownloadPdf" class="btn-green">⬇ Download PDF</button>
+          <button type="button" id="btnPrintSafari" class="btn-slate">🖨 Cetak / PDF Safari</button>
+        </div>
+        <div class="action-right">
+          <button type="button" id="btnDeleteAll" class="btn-soft-red">🗑 Hapus Semua</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Area Laporan -->
+    <section id="reportArea" class="card report-card">
+      <div class="report-header">
+        <div class="brand-logo center-logo">
+          <span class="slash-dark"></span>
+          <span class="slash-light"></span>
+          <span class="brand-amr">AMR</span>
+          <span class="brand-one">ONE</span>
+        </div>
+        <h2 class="report-title">DATA JUMLAH POLA BULAN <span id="displayJudulBulan">NOVEMBER 2026</span></h2>
+        <p class="report-subtitle">RINCIAN HARIAN JUMLAH POLA</p>
+        <div class="report-line"></div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="rekap-table">
+          <thead>
+            <tr>
+              <th style="width: 52px;">NO</th>
+              <th>TANGGAL/BULAN / TAHUN</th>
+              <th>JUMLAH POLA</th>
+              <th>KODE BARANG</th>
+              <th class="no-print" style="width: 82px;">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="rekapTableBody"></tbody>
+          <tfoot>
+            <tr class="summary-row">
+              <td colspan="2" class="text-right"><strong>JUMLAH KESELURUHAN</strong></td>
+              <td><strong id="totalBulanIni">0</strong></td>
+              <td colspan="2"><strong>SEMUA KODE</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Rekapitulasi per Kode Barang -->
+      <div class="sub-section">
+        <h3 class="sub-heading">REKAPITULASI JUMLAH PER KODE BARANG</h3>
+        <div class="table-responsive">
+          <table class="rekap-table compact-table">
+            <thead>
+              <tr>
+                <th style="width: 52px;">NO</th>
+                <th>KODE BARANG</th>
+                <th>TOTAL JUMLAH POLA</th>
+              </tr>
+            </thead>
+            <tbody id="kodeRekapBody"></tbody>
+            <tfoot>
+              <tr class="summary-row">
+                <td colspan="2" class="text-right"><strong>TOTAL KESELURUHAN</strong></td>
+                <td><strong id="totalKodeKeseluruhan">0</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Perbandingan Periode -->
+      <div class="sub-section">
+        <h3 class="sub-heading">PERBANDINGAN PRODUKSI POLA</h3>
+        <div class="table-responsive">
+          <table class="rekap-table compact-table">
+            <thead>
+              <tr>
+                <th>KETERANGAN</th>
+                <th id="thPeriodePrev">OKTOBER 2026</th>
+                <th id="thPeriodeNow">NOVEMBER 2026</th>
+                <th>SELISIH / PERUBAHAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Total Jumlah Pola</strong></td>
+                <td id="compPrevVal">5.505</td>
+                <td><strong id="compNowVal">0</strong></td>
+                <td><strong id="compDiffVal">0</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="kesimpulanText" class="kesimpulan-box"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Lembaran Baru -->
+  <div id="newSheetModal" class="modal hidden no-print">
+    <div class="modal-box">
+      <h3>Buat Lembaran Baru</h3>
+      <p class="modal-desc">Bisa untuk bulan atau tahun mana saja (tidak harus mulai dari Januari). Lembaran lama tetap tersimpan.</p>
+      <form id="newSheetForm">
+        <div class="form-group">
+          <label for="newJudulBulan">JUDUL BULAN / TAHUN LEMBARAN BARU</label>
+          <input type="text" id="newJudulBulan" placeholder="Contoh: DESEMBER 2026 atau MARET 2027" required />
+        </div>
+        <div class="form-group">
+          <label for="newPeriodePrev">PERIODE SEBELUMNYA (PEMBANDING)</label>
+          <input type="text" id="newPeriodePrev" placeholder="Contoh: November 2026" />
+        </div>
+        <div class="form-group">
+          <label for="newTotalPrev">TOTAL POLA BULAN SEBELUMNYA</label>
+          <input type="number" id="newTotalPrev" value="0" min="0" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelNewSheet" class="btn-outline">Batal</button>
+          <button type="submit" class="btn-primary">Simpan & Buka</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Akun & Sandi -->
+  <div id="accountModal" class="modal hidden no-print">
+    <div class="modal-box">
+      <h3>Ubah Akun & Sandi</h3>
+      <form id="accountForm">
+        <div class="form-group">
+          <label for="editUsername">USERNAME BARU</label>
+          <input type="text" id="editUsername" required />
+        </div>
+        <div class="form-group">
+          <label for="editPassword">PASSWORD BARU</label>
+          <input type="text" id="editPassword" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btnCancelAccount" class="btn-outline">Batal</button>
+          <button type="submit" class="btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
